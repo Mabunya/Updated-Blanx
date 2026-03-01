@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLANX — Creative Fashion Kenya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+
+<!-- ═══════════════ style.css ═══════════════ -->
+<style>
+/* ============================================================
+   BLANX v5 — BLACK & WHITE SYSTEM
+   Fonts: Bebas Neue (display) · Syne (sans) · DM Mono (mono)
+   Colors: Pure black/white/grey — no color noise
+   ============================================================ */
+
+:root {
+  --black:  #0a0a0a;
+  --white:  #f5f4f0;
+  --off:    #eeebe4;
+  --grey1:  #1c1c1c;
+  --grey2:  #2e2e2e;
+  --grey3:  #555;
+  --grey4:  #888;
+  --grey5:  #bbb;
+  --border: rgba(10,10,10,.1);
+
+  --display: 'Bebas Neue', 'Arial Black', sans-serif;
+  --sans:    'Syne', 'Helvetica Neue', sans-serif;
+  --mono:    'DM Mono', 'Courier New', monospace;
+
+  --ease:    cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.76,0,.24,1);
+
+  --nav-h: 64px;
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+
+body {
+  background: var(--white);
+  color: var(--black);
+  font-family: var(--mono);
+  font-weight: 300;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle grain */
+body::before {
+  content:''; position:fixed; inset:0; z-index:9000; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.025; mix-blend-mode:multiply;
+}
+
+/* ============================================================
+   CURSOR
+   ============================================================ */
+#cur-dot,#cur-ring {
+  position:fixed; top:0; left:0; border-radius:50%;
+  pointer-events:none; z-index:8990; will-change:transform;
+  opacity:0; transition:opacity .3s;
+}
+#cur-dot {
+  width:6px; height:6px; background:var(--black);
+  transition:opacity .3s, width .3s var(--ease), height .3s var(--ease), background .25s, border-radius .3s;
+}
+#cur-ring {
+  width:34px; height:34px;
+  border:1.5px solid rgba(10,10,10,.35);
+  transition:opacity .3s, width .45s var(--ease), height .45s var(--ease), border-color .25s, border-radius .45s;
+}
+#cur-lbl {
+  position:fixed; top:0; left:0; z-index:8991;
+  font-family:var(--mono); font-size:.59rem; font-weight:400;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--black);
+  pointer-events:none; opacity:0; transition:opacity .2s; white-space:nowrap;
+}
+body.cur-on #cur-dot, body.cur-on #cur-ring { opacity:1; }
+
+/* States */
+#cur-dot[data-s="link"]  { width:4px; height:4px; }
+#cur-ring[data-s="link"] { width:50px; height:50px; border-color:var(--black); }
+#cur-dot[data-s="card"]  { width:48px; height:48px; background:var(--black); border-radius:4px; }
+#cur-ring[data-s="card"] { width:48px; height:48px; border-radius:4px; border-color:transparent; }
+/* On dark backgrounds */
+#cur-dot[data-s="inv"]   { background:var(--white); }
+#cur-ring[data-s="inv"]  { border-color:rgba(245,244,240,.4); }
+#cur-lbl[data-s="inv"]   { color:var(--white); }
+
+/* ============================================================
+   LOGO — Completely isolated from page flow
+   mix-blend-mode:difference means it ALWAYS inverts against
+   whatever is behind it — white on black, black on white.
+   It never clashes, never disappears, never scrolls with content.
+   ============================================================ */
+#blanx-logo {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 800;
+  padding: 1.4rem 2.5rem;
+  font-family: var(--display);
+  font-size: 1.1rem;
+  letter-spacing: .55em;
+  text-transform: uppercase;
+  color: var(--white);           /* white base — inverts against background */
+  text-decoration: none;
+  cursor: pointer;
+  mix-blend-mode: difference;    /* THE FIX: always readable regardless of bg */
+  pointer-events: auto;
+  user-select: none;
+  line-height: var(--nav-h);
+  height: var(--nav-h);
+  display: flex; align-items: center;
+}
+/* Logo never hides, never scrolls, never bleeds into pages */
+
+/* ============================================================
+   NAVIGATION — Separate from logo
+   ============================================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--nav-h); z-index: 700;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 2.5rem;
+  transition: background .4s ease, backdrop-filter .4s ease;
+}
+.nav.scrolled {
+  background: rgba(10,10,10,.96);
+  backdrop-filter: blur(16px);
+}
+
+.nav-links {
+  display: flex; gap: 2rem; list-style: none; align-items: center;
+}
+.nav-links a {
+  font-family: var(--mono); font-size: .73rem; font-weight: 300;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  cursor: pointer; transition: color .2s;
+}
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.nav-cta {
+  padding: .5rem 1.4rem;
+  border: 1px solid rgba(255,255,255,.3);
+  color: rgba(255,255,255,.8) !important;
+  transition: border-color .2s, color .2s, background .2s !important;
+}
+.nav-cta:hover {
+  border-color: #fff !important;
+  background: rgba(255,255,255,.08) !important;
+  color: #fff !important;
+}
+
+.nav-hamburger {
+  display:none; flex-direction:column; gap:5px;
+  cursor:pointer; padding:4px; z-index:701;
+}
+.nav-hamburger span { display:block; width:22px; height:1.5px; background:#fff; transition:all .3s; }
+
+/* ============================================================
+   PAGE SYSTEM
+   ============================================================ */
+.page { display:none; min-height:100vh; }
+.page.active { display:block; }
+
+#page-curtain {
+  position:fixed; inset:0; z-index:9500;
+  background:var(--black);
+  transform:scaleY(0); transform-origin:top;
+  transition:transform .5s var(--ease); pointer-events:none;
+}
+#page-curtain.in  { transform:scaleY(1); transform-origin:top;   pointer-events:all; }
+#page-curtain.out { transform:scaleY(0); transform-origin:bottom; }
+
+/* ============================================================
+   HERO SLIDES
+   ============================================================ */
+.hero {
+  height:100vh; position:relative; overflow:hidden;
+  background:var(--black);
+}
+.hero-slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:0 2.5rem 3.5rem;
+  opacity:0; transition:opacity 1.3s ease;
+}
+.hero-slide.active { opacity:1; z-index:1; }
+
+/* All slides are black — pure */
+.hero-slide:nth-child(1) { background:var(--black); }
+.hero-slide:nth-child(2) { background:#111; }
+.hero-slide:nth-child(3) { background:var(--grey1); }
+
+.slide-chip {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.32rem .85rem; border:1px solid rgba(255,255,255,.15);
+  font-family:var(--mono); font-size:.67rem; font-weight:300;
+  letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.5);
+  margin-bottom:1.4rem; width:fit-content;
+}
+.slide-chip-dot { width:5px; height:5px; border-radius:50%; background:#fff; flex-shrink:0; }
+
+.slide-title {
+  font-family:var(--display); font-size:clamp(4rem,10vw,11.5rem);
+  line-height:.86; color:#fff; letter-spacing:.01em; margin-bottom:2rem;
+}
+.slide-title .outline {
+  color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.2);
+}
+.slide-title .wh { color:#fff; }
+
+.slide-footer {
+  display:flex; justify-content:space-between; align-items:flex-end; gap:2rem;
+}
+.slide-desc {
+  font-family:var(--mono); font-size:.84rem; font-weight:300;
+  color:rgba(255,255,255,.38); line-height:2; max-width:320px; letter-spacing:.02em;
+}
+.slide-btns { display:flex; gap:.8rem; align-items:center; flex-shrink:0; }
+
+.hero-dots {
+  position:absolute; bottom:1.8rem; right:2.5rem; z-index:10;
+  display:flex; gap:.5rem; align-items:center;
+}
+.hero-dot {
+  height:5px; border-radius:3px; width:5px;
+  background:rgba(255,255,255,.25); cursor:pointer;
+  transition:width .4s var(--ease), background .3s;
+}
+.hero-dot.active { width:26px; background:#fff; }
+.hero-counter {
+  position:absolute; top:50%; right:2.5rem; transform:translateY(-50%);
+  z-index:10; font-family:var(--display); font-size:7rem;
+  color:rgba(255,255,255,.04); line-height:1; user-select:none; pointer-events:none;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display:inline-flex; align-items:center; gap:.7rem;
+  font-family:var(--mono); font-weight:400; font-size:.73rem;
+  letter-spacing:.18em; text-transform:uppercase;
+  cursor:pointer; text-decoration:none; border:none;
+  transition:all .25s var(--ease);
+}
+.btn-white { padding:.75rem 2rem; background:#fff; color:var(--black); }
+.btn-white:hover { background:var(--off); }
+
+.btn-outline-w { padding:.72rem 1.8rem; border:1px solid rgba(255,255,255,.3); color:rgba(255,255,255,.7); background:none; }
+.btn-outline-w:hover { border-color:#fff; color:#fff; background:rgba(255,255,255,.06); }
+
+.btn-black { padding:.75rem 2rem; background:var(--black); color:#fff; }
+.btn-black:hover { background:var(--grey2); }
+
+.btn-outline-b { padding:.72rem 1.8rem; border:1px solid rgba(10,10,10,.25); color:var(--black); background:none; }
+.btn-outline-b:hover { border-color:var(--black); background:rgba(10,10,10,.04); }
+
+/* ============================================================
+   TICKER
+   ============================================================ */
+.ticker { background:var(--black); overflow:hidden; padding:.7rem 0; border-top:1px solid var(--grey2); }
+.ticker-track {
+  display:flex; white-space:nowrap;
+  animation:ticker 20s linear infinite;
+}
+.ticker-track:hover { animation-play-state:paused; }
+.ticker-item {
+  font-family:var(--sans); font-size:.77rem; font-weight:600;
+  letter-spacing:.32em; text-transform:uppercase;
+  color:rgba(255,255,255,.22); padding:0 2rem;
+}
+.ticker-sep { color:rgba(255,255,255,.1); }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ============================================================
+   SECTION COMMONS
+   ============================================================ */
+.section { padding:7rem 2.5rem; }
+
+.eyebrow {
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-family:var(--mono); font-size:.67rem; font-weight:400;
+  letter-spacing:.28em; text-transform:uppercase; color:var(--grey3);
+  margin-bottom:.8rem;
+}
+.eyebrow::before { content:''; display:block; width:18px; height:1px; background:var(--grey3); }
+
+.sec-title {
+  font-family:var(--display); font-size:clamp(2.2rem,5vw,5rem);
+  line-height:.88; letter-spacing:.02em;
+}
+.sec-title .inv { color:transparent; -webkit-text-stroke:1.5px var(--black); }
+.sec-title .wh  { color:#fff; }
+.sec-title .iwh { color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.3); }
+
+/* On dark bg */
+.on-dark .eyebrow { color:rgba(255,255,255,.35); }
+.on-dark .eyebrow::before { background:rgba(255,255,255,.3); }
+.on-dark .sec-title { color:#fff; }
+
+/* ============================================================
+   FEATURED GRID
+   ============================================================ */
+.featured-grid {
+  display:grid; grid-template-columns:1.6fr 1fr 1fr;
+  grid-template-rows:auto auto; gap:2px;
+  background:var(--off); margin-top:3rem;
+}
+.feat-card { position:relative; overflow:hidden; cursor:pointer; background:var(--black); }
+.feat-card:first-child { grid-row:span 2; }
+.feat-visual { width:100%; aspect-ratio:1; position:relative; overflow:hidden; }
+.feat-card:first-child .feat-visual { aspect-ratio:3/4.8; }
+.feat-bg { position:absolute; inset:0; transition:transform .9s var(--ease); }
+.feat-card:hover .feat-bg { transform:scale(1.06); }
+/* --- Image handling --- */
+.feat-bg img,
+.auto-card-bg img,
+.shop-bg img,
+.edit-bg img,
+.hero-img {
+  width:100%; height:100%;
+  object-fit:cover; object-position:center top;
+  display:block; transition:inherit;
+  filter:grayscale(15%) contrast(1.05);
+}
+.hero-slide { background:var(--black) !important; }
+.hero-img-wrap {
+  position:absolute; inset:0; z-index:0;
+  overflow:hidden;
+}
+.hero-img-wrap img {
+  width:100%; height:100%;
+  object-fit:cover; object-position:center 20%;
+  filter:grayscale(25%) brightness(.55);
+}
+.hero-slide > * { position:relative; z-index:1; }
+/* shop visual needs img too */
+.shop-bg img { filter:grayscale(20%) contrast(1.08) brightness(.9); }
+/* Placeholder shimmer for when images haven't loaded */
+.feat-bg, .auto-card-bg, .shop-bg, .edit-bg {
+  background: #111;
+}
+.feat-card:nth-child(1) .feat-bg { background:#0d0d0d; }
+.feat-card:nth-child(2) .feat-bg { background:#111; }
+.feat-card:nth-child(3) .feat-bg { background:#0e0e0e; }
+.feat-card:nth-child(4) .feat-bg { background:#131313; }
+.feat-card:nth-child(5) .feat-bg { background:#0f0f0f; }
+.feat-glyph {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-size:clamp(5rem,9vw,13rem);
+  color:rgba(255,255,255,.04); user-select:none; pointer-events:none;
+}
+.feat-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(10,10,10,.82) 0%,transparent 55%); z-index:1; }
+.feat-info { position:absolute; bottom:0; left:0; right:0; z-index:2; padding:1.2rem; display:flex; justify-content:space-between; align-items:flex-end; }
+.feat-name { font-family:var(--display); font-size:clamp(.9rem,2vw,1.5rem); color:#fff; display:block; line-height:1; letter-spacing:.03em; }
+.feat-sub  { font-family:var(--mono); font-size:.59rem; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.38); display:block; margin-top:.35rem; }
+.feat-price { font-family:var(--mono); font-size:.73rem; font-weight:400; color:rgba(255,255,255,.7); text-align:right; }
+.feat-badge {
+  position:absolute; top:.9rem; left:.9rem; z-index:2;
+  font-family:var(--mono); font-size:.56rem; font-weight:400;
+  letter-spacing:.14em; text-transform:uppercase;
+  padding:.3rem .7rem; background:#fff; color:var(--black);
+}
+.feat-badge.inv { background:var(--black); color:#fff; border:1px solid rgba(255,255,255,.2); }
+
+/* ============================================================
+   AUTO-SCROLL STRIP
+   ============================================================ */
+.auto-strip { height:60vh; overflow:hidden; position:relative; background:var(--off); }
+.auto-strip-label {
+  position:absolute; top:1.5rem; left:2.5rem; z-index:10;
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--grey4);
+}
+.auto-track {
+  display:flex; height:100%; width:max-content;
+  animation:autoScroll 30s linear infinite;
+}
+.auto-track:hover { animation-play-state:paused; }
+@keyframes autoScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.auto-card { height:100%; aspect-ratio:2/3; flex-shrink:0; position:relative; overflow:hidden; margin-right:2px; cursor:pointer; }
+.auto-card-bg { position:absolute; inset:0; transition:transform .8s var(--ease); }
+.auto-card:hover .auto-card-bg { transform:scale(1.05); }
+.auto-card:nth-child(odd)  .auto-card-bg { background:#111; }
+.auto-card:nth-child(even) .auto-card-bg { background:#0d0d0d; }
+.auto-card-glyph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:7rem; color:rgba(255,255,255,.04); user-select:none; }
+.auto-card-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.82) 0%,transparent 55%); }
+.auto-card-info { position:absolute; bottom:0; left:0; right:0; padding:1.4rem; }
+.auto-card-name { font-family:var(--display); font-size:1.2rem; color:#fff; display:block; letter-spacing:.03em; }
+.auto-card-sub  { font-family:var(--mono); font-size:.59rem; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.35); display:block; margin-top:.3rem; }
+.auto-card-price { font-family:var(--mono); font-size:.73rem; color:rgba(255,255,255,.65); display:block; margin-top:.45rem; }
+
+/* ============================================================
+   MANIFESTO
+   ============================================================ */
+.manifesto {
+  background:var(--black); color:#fff;
+  padding:7rem 2.5rem; position:relative; overflow:hidden;
+}
+.manifesto-bg {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-family:var(--display); font-size:clamp(14vw,20vw,24vw);
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.04);
+  white-space:nowrap; user-select:none; pointer-events:none; line-height:1;
+}
+.manifesto-inner { position:relative; z-index:1; display:grid; grid-template-columns:1fr 1.1fr; gap:5rem; align-items:center; }
+.manifesto-big { font-family:var(--display); font-size:clamp(3rem,6.5vw,7.5rem); line-height:.86; }
+.manifesto-big .out { display:block; color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.15); }
+.manifesto-big .s   { display:block; color:#fff; }
+.manifesto-body { font-family:var(--mono); font-size:.95rem; line-height:2.1; color:rgba(255,255,255,.4); }
+.manifesto-body p { margin-bottom:1.2rem; }
+.manifesto-stats {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:1.5rem; margin-top:2.5rem; padding-top:2rem;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.ms-n { font-family:var(--display); font-size:3.5rem; color:#fff; display:block; line-height:1; }
+.ms-l { font-family:var(--mono); font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.28); margin-top:.3rem; display:block; }
+
+/* ============================================================
+   COMMUNITY CARDS
+   ============================================================ */
+.comm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--off); margin-top:3rem; }
+.comm-card {
+  background:var(--black); padding:2.5rem 2rem; cursor:pointer;
+  border-top:2px solid transparent;
+  transition:border-color .3s, background .3s;
+}
+.comm-card:nth-child(1) { border-top-color:#fff; }
+.comm-card:nth-child(2) { border-top-color:rgba(255,255,255,.4); }
+.comm-card:nth-child(3) { border-top-color:rgba(255,255,255,.2); }
+.comm-card:hover { background:#111; }
+.comm-icon  { font-size:2rem; display:block; margin-bottom:1.4rem; }
+.comm-title { font-family:var(--sans); font-size:1rem; font-weight:700; color:#fff; margin-bottom:.7rem; }
+.comm-desc  { font-family:var(--mono); font-size:.81rem; line-height:1.9; color:rgba(255,255,255,.35); }
+.comm-link  { display:inline-flex; align-items:center; gap:.5rem; margin-top:1.5rem; font-family:var(--mono); font-size:.64rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.6); cursor:pointer; transition:gap .2s, color .2s; }
+.comm-link:hover { gap:.9rem; color:#fff; }
+
+/* ============================================================
+   SHOP PAGE
+   ============================================================ */
+.shop-hero { background:var(--black); padding:8rem 2.5rem 4rem; position:relative; overflow:hidden; }
+.shop-hero-title { font-family:var(--display); font-size:clamp(4rem,8vw,9rem); color:#fff; line-height:.88; position:relative; z-index:1; }
+.shop-hero-bg { position:absolute; top:50%; right:-1rem; transform:translateY(-50%); font-family:var(--display); font-size:22vw; color:rgba(255,255,255,.03); line-height:1; user-select:none; pointer-events:none; }
+
+.shop-filters {
+  display:flex; gap:.7rem; align-items:center;
+  padding:1.5rem 2.5rem; flex-wrap:wrap;
+  border-bottom:1px solid var(--off); background:var(--white);
+  position:sticky; top:var(--nav-h); z-index:100;
+}
+.filter-btn {
+  padding:.42rem 1.1rem;
+  border:1px solid var(--off); background:none;
+  font-family:var(--mono); font-size:.67rem; font-weight:300;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:var(--grey3); cursor:pointer; transition:all .2s;
+}
+.filter-btn:hover, .filter-btn.active { background:var(--black); color:#fff; border-color:var(--black); }
+
+.shop-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; padding:3rem 2.5rem; }
+.shop-card { cursor:pointer; }
+.shop-visual { width:100%; aspect-ratio:3/4; position:relative; overflow:hidden; margin-bottom:1rem; }
+.shop-bg { position:absolute; inset:0; transition:transform .7s var(--ease); }
+.shop-card:hover .shop-bg { transform:scale(1.05); }
+.shop-card:nth-child(4n+1) .shop-bg { background:#0d0d0d; }
+.shop-card:nth-child(4n+2) .shop-bg { background:#111; }
+.shop-card:nth-child(4n+3) .shop-bg { background:#0f0f0f; }
+.shop-card:nth-child(4n+4) .shop-bg { background:#131313; }
+.shop-glyph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:6rem; color:rgba(255,255,255,.04); user-select:none; }
+.shop-badge { position:absolute; top:.8rem; left:.8rem; z-index:2; font-family:var(--mono); font-size:.4rem; letter-spacing:.12em; text-transform:uppercase; padding:.28rem .65rem; background:#fff; color:var(--black); }
+.shop-badge.sold { background:var(--black); color:#fff; border:1px solid rgba(255,255,255,.2); }
+.shop-badge.ltd  { background:var(--grey2); color:#fff; }
+.shop-name   { font-family:var(--sans); font-size:.88rem; font-weight:700; margin-bottom:.2rem; }
+.shop-detail { font-family:var(--mono); font-size:.5rem; color:var(--grey4); }
+.shop-price  { font-family:var(--mono); font-size:.6rem; color:var(--black); margin-top:.4rem; }
+
+/* ============================================================
+   PROJECTS PAGE
+   ============================================================ */
+.projects-hero { background:var(--black); padding:8rem 2.5rem 4rem; }
+.projects-hero-title { font-family:var(--display); font-size:clamp(3.5rem,7vw,8rem); color:#fff; line-height:.88; }
+
+.project-row {
+  display:grid; grid-template-columns:70px 1fr auto auto;
+  gap:2rem; align-items:center;
+  padding:1.6rem 2.5rem; border-bottom:1px solid var(--off);
+  cursor:pointer; transition:background .2s;
+}
+.project-row:hover { background:var(--off); }
+.project-num { font-family:var(--display); font-size:2rem; color:var(--off); line-height:1; transition:color .2s; }
+.project-row:hover .project-num { color:var(--grey4); }
+.project-name { font-family:var(--sans); font-size:1.3rem; font-weight:700; transition:color .2s; }
+.project-row:hover .project-name { color:var(--black); }
+.project-type { font-family:var(--mono); font-size:.67rem; letter-spacing:.18em; text-transform:uppercase; color:var(--grey4); }
+.project-year { font-family:var(--mono); font-size:.7rem; color:var(--grey4); text-align:right; }
+.proj-tag { font-family:var(--mono); font-size:.56rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; padding:.25rem .65rem; border:1px solid var(--off); color:var(--grey3); }
+.proj-tag.dark { background:var(--black); color:#fff; border-color:var(--black); }
+
+/* ============================================================
+   COMMUNITY PAGE
+   ============================================================ */
+.comm-hero { background:var(--white); padding:8rem 2.5rem 4rem; border-bottom:2px solid var(--black); }
+.comm-hero-title { font-family:var(--display); font-size:clamp(4rem,8vw,9rem); color:var(--black); line-height:.88; }
+
+.comm-features-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--off); }
+.comm-feature {
+  padding:3.5rem 2.5rem; cursor:pointer; position:relative; overflow:hidden;
+  transition:background .3s;
+}
+.comm-feature:nth-child(odd)  { background:var(--black); color:#fff; }
+.comm-feature:nth-child(even) { background:var(--white); color:var(--black); }
+.comm-feature:nth-child(odd):hover  { background:var(--grey1); }
+.comm-feature:nth-child(even):hover { background:var(--off); }
+
+.comm-feature-num { font-family:var(--display); font-size:5rem; color:rgba(255,255,255,.05); position:absolute; top:1rem; right:1.5rem; line-height:1; user-select:none; }
+.comm-feature:nth-child(even) .comm-feature-num { color:rgba(10,10,10,.05); }
+.comm-feature-icon  { font-size:2.4rem; display:block; margin-bottom:1.4rem; }
+.comm-feature-title { font-family:var(--display); font-size:1.8rem; margin-bottom:.8rem; line-height:1.1; }
+.comm-feature-desc  { font-family:var(--mono); font-size:.84rem; line-height:1.9; opacity:.5; }
+.comm-feature-cta   { display:inline-flex; align-items:center; gap:.5rem; margin-top:2rem; font-family:var(--mono); font-size:.67rem; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; transition:gap .2s; opacity:.7; }
+.comm-feature-cta:hover { gap:1rem; opacity:1; }
+
+.comm-stats-bar { display:grid; grid-template-columns:repeat(4,1fr); background:var(--black); gap:1px; }
+.comm-stat { padding:2.5rem 2rem; text-align:center; background:var(--black); }
+.comm-stat-n { font-family:var(--display); font-size:4.2rem; color:#fff; display:block; }
+.comm-stat-l { font-family:var(--mono); font-size:.64rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.25); margin-top:.3rem; display:block; }
+
+/* ============================================================
+   EDITORIAL PAGE
+   ============================================================ */
+.editorial-hero { background:var(--black); padding:8rem 2.5rem 4rem; }
+.editorial-hero-title { font-family:var(--display); font-size:clamp(3.5rem,7vw,8rem); color:#fff; line-height:.88; }
+
+.editorial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--off); }
+.edit-card { background:var(--white); cursor:pointer; transition:background .3s; overflow:hidden; }
+.edit-card:hover { background:var(--off); }
+.edit-visual { width:100%; aspect-ratio:4/3; position:relative; overflow:hidden; }
+.edit-bg { position:absolute; inset:0; transition:transform .7s var(--ease); }
+.edit-card:hover .edit-bg { transform:scale(1.05); }
+.edit-card:nth-child(odd)  .edit-bg { background:#0d0d0d; }
+.edit-card:nth-child(even) .edit-bg { background:#111; }
+.edit-glyph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:6rem; color:rgba(255,255,255,.05); user-select:none; }
+.edit-body { padding:1.4rem; }
+.edit-cat { font-family:var(--mono); font-size:.62rem; letter-spacing:.22em; text-transform:uppercase; color:var(--grey3); margin-bottom:.5rem; display:block; }
+.edit-title { font-family:var(--sans); font-size:1.33rem; font-weight:700; line-height:1.25; margin-bottom:.55rem; }
+.edit-excerpt { font-family:var(--mono); font-size:.78rem; line-height:1.8; color:var(--grey4); }
+.edit-meta { margin-top:.9rem; font-family:var(--mono); font-size:.62rem; color:var(--grey5); }
+
+/* ============================================================
+   ABOUT PAGE
+   ============================================================ */
+.about-hero { background:var(--black); padding:10rem 2.5rem 5rem; text-align:center; position:relative; overflow:hidden; }
+.about-hero-bg { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:var(--display); font-size:28vw; color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.04); white-space:nowrap; user-select:none; pointer-events:none; line-height:1; }
+.about-hero-title { font-family:var(--display); font-size:clamp(3.5rem,8vw,9rem); color:#fff; line-height:.88; position:relative; z-index:1; }
+
+.about-content { display:grid; grid-template-columns:1fr 1.2fr; gap:5rem; padding:6rem 2.5rem; align-items:start; }
+.timeline-item { display:grid; grid-template-columns:70px 1fr; gap:1.5rem; margin-bottom:2.5rem; padding-bottom:2.5rem; border-bottom:1px solid var(--off); }
+.t-year  { font-family:var(--display); font-size:2.4rem; color:var(--black); line-height:1; }
+.t-title { font-family:var(--sans); font-size:1.33rem; font-weight:700; margin-bottom:.4rem; }
+.t-body  { font-family:var(--mono); font-size:.84rem; line-height:1.9; color:var(--grey4); }
+
+.values-section { background:var(--black); padding:6rem 2.5rem; }
+.values-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--grey1); margin-top:3rem; }
+.value-card { padding:2.5rem 2rem; background:var(--black); border-top:2px solid transparent; transition:border-color .3s, background .3s; cursor:pointer; }
+.value-card:hover { background:var(--grey1); }
+.value-card:nth-child(3n+1) { border-top-color:#fff; }
+.value-card:nth-child(3n+2) { border-top-color:rgba(255,255,255,.4); }
+.value-card:nth-child(3n+3) { border-top-color:rgba(255,255,255,.15); }
+.v-num   { font-family:var(--display); font-size:4.2rem; color:rgba(255,255,255,.06); display:block; line-height:1; margin-bottom:.8rem; }
+.v-title { font-family:var(--sans); font-size:1.4rem; font-weight:700; color:#fff; margin-bottom:.5rem; }
+.v-desc  { font-family:var(--mono); font-size:.8rem; line-height:1.9; color:rgba(255,255,255,.35); }
+
+/* ============================================================
+   CONTACT PAGE
+   ============================================================ */
+.contact-hero { background:var(--white); padding:8rem 2.5rem 4rem; border-bottom:2px solid var(--black); }
+.contact-hero-title { font-family:var(--display); font-size:clamp(3rem,6vw,7rem); color:var(--black); line-height:.88; }
+
+.contact-layout { display:grid; grid-template-columns:1fr 1.2fr; gap:5rem; padding:5rem 2.5rem; align-items:start; }
+.contact-detail { margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1px solid var(--off); }
+.contact-label  { font-family:var(--mono); font-size:.62rem; font-weight:400; letter-spacing:.28em; text-transform:uppercase; color:var(--grey4); margin-bottom:.4rem; }
+.contact-val    { font-family:var(--sans); font-size:1.4rem; font-weight:700; }
+
+.form-field { margin-bottom:1.8rem; }
+.form-field label { display:block; font-family:var(--mono); font-size:.62rem; letter-spacing:.25em; text-transform:uppercase; color:var(--grey4); margin-bottom:.5rem; }
+.form-field input, .form-field select, .form-field textarea {
+  width:100%; background:none; border:none;
+  border-bottom:1.5px solid var(--off); outline:none;
+  font-family:var(--mono); font-size:.91rem; padding:.7rem 0;
+  color:var(--black); transition:border-color .25s;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--black); }
+.form-field textarea { resize:none; height:100px; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-footer { background:var(--black); color:#fff; padding:5rem 2.5rem 2.5rem; }
+.footer-top { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:3rem; padding-bottom:3rem; border-bottom:1px solid rgba(255,255,255,.07); margin-bottom:2.5rem; }
+.footer-logo { font-family:var(--display); font-size:1.26rem; letter-spacing:.5em; text-transform:uppercase; color:#fff; display:block; margin-bottom:1rem; }
+.footer-desc { font-family:var(--mono); font-size:.78rem; line-height:1.9; color:rgba(255,255,255,.28); margin-bottom:1.5rem; }
+.footer-socials { display:flex; gap:.8rem; }
+.footer-soc { width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:.7rem; cursor:pointer; color:rgba(255,255,255,.4); text-decoration:none; transition:border-color .25s, color .25s; }
+.footer-soc:hover { border-color:rgba(255,255,255,.5); color:#fff; }
+.footer-col-title { font-family:var(--sans); font-size:.81rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#fff; margin-bottom:1.2rem; }
+.footer-col ul { list-style:none; }
+.footer-col li { margin-bottom:.7rem; }
+.footer-col a { font-family:var(--mono); font-size:.76rem; color:rgba(255,255,255,.28); text-decoration:none; cursor:pointer; transition:color .2s; }
+.footer-col a:hover { color:#fff; }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; }
+.footer-copy { font-family:var(--mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.18); }
+.footer-links { display:flex; gap:2rem; }
+.footer-links a { font-family:var(--mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.22); text-decoration:none; cursor:pointer; transition:color .2s; }
+.footer-links a:hover { color:#fff; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:960px){
+  :root { --nav-h:56px; }
+  .nav-links { display:none; }
+  .nav-links.open {
+    display:flex; flex-direction:column; position:fixed; inset:0;
+    background:var(--black); z-index:600; align-items:center; justify-content:center; gap:2.5rem;
+  }
+  .nav-links.open a { font-size:1rem; letter-spacing:.2em; color:rgba(255,255,255,.7); }
+  .nav-links.open a:hover { color:#fff; }
+  .nav-hamburger { display:flex; }
+  .section { padding:4rem 1.5rem; }
+  .featured-grid { grid-template-columns:1fr 1fr; }
+  .feat-card:first-child { grid-column:span 2; grid-row:span 1; }
+  .feat-card:first-child .feat-visual { aspect-ratio:16/7; }
+  .manifesto-inner,.about-content,.contact-layout { grid-template-columns:1fr; gap:2.5rem; }
+  .shop-grid { grid-template-columns:repeat(2,1fr); }
+  .editorial-grid { grid-template-columns:1fr 1fr; }
+  .comm-features-grid,.values-grid { grid-template-columns:1fr; }
+  .comm-stats-bar { grid-template-columns:1fr 1fr; }
+  .footer-top { grid-template-columns:1fr 1fr; gap:2rem; }
+  .footer-bottom { flex-direction:column; gap:1rem; text-align:center; }
+  .project-row { grid-template-columns:55px 1fr auto; }
+  .project-year { display:none; }
+  .auto-strip { height:52vh; }
+  #blanx-logo { font-size:.85rem; padding:1rem 1.5rem; }
+}
+@media(max-width:600px){
+  .featured-grid,.shop-grid,.editorial-grid { grid-template-columns:1fr; }
+  .feat-card:first-child { grid-column:span 1; }
+  .comm-grid,.footer-top { grid-template-columns:1fr; }
+  .manifesto-stats { grid-template-columns:1fr 1fr; }
+  .comm-stats-bar { grid-template-columns:1fr 1fr; }
+  .project-row { grid-template-columns:45px 1fr; }
+  .project-type { display:none; }
+  .auto-strip { height:42vh; }
+  .hero-slide { padding:0 1.5rem 3rem; }
+  #blanx-logo { padding:.8rem 1.2rem; font-size:.75rem; }
+}
+</style>
+</head>
+
+<!-- PAGE CURTAIN -->
+<div id="page-curtain"></div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="cur-lbl"></div>
+
+
+<a id="blanx-logo" data-page="home" aria-label="Blanx — Home">Blanx</a>
+
+<!-- NAV — Right-side links only, no logo here -->
+<nav class="nav" id="main-nav">
+  <ul class="nav-links" id="nav-links">
+    <li><a data-page="shop">Shop</a></li>
+    <li><a data-page="collections">Collections</a></li>
+    <li><a data-page="projects">Projects</a></li>
+    <li><a data-page="community">Community</a></li>
+    <li><a data-page="editorial">Editorial</a></li>
+    <li><a data-page="about">Studio</a></li>
+    <li><a data-page="contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="nav-hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HOME
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <div class="hero">
+    <div class="hero-counter" id="slide-counter" aria-hidden="true">01</div>
+
+    <div class="hero-slide active">
+      <!-- HERO IMAGE 1 — swap URL to change. Recommended: 1600×900, fashion/editorial -->
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027f1d1b?w=1600&q=80&auto=format&fit=crop" alt="Void Series editorial">
+      </div>
+      <div class="slide-chip"><span class="slide-chip-dot"></span>SS 2025 — Now Available</div>
+      <h1 class="slide-title">
+        <span class="outline">WE ARE</span>
+        THE<br><span class="wh">VOID</span>
+      </h1>
+      <div class="slide-footer">
+        <p class="slide-desc">Nairobi-made garments as architecture. Restraint is our language. Begin blank — let the wearing tell the story.</p>
+        <div class="slide-btns">
+          <span class="btn btn-white" data-page="shop">Shop Now →</span>
+          <span class="btn btn-outline-w" data-page="collections">Collections</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <!-- HERO IMAGE 2 — swap URL to change -->
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1600&q=80&auto=format&fit=crop" alt="Fracture series">
+      </div>
+      <div class="slide-chip"><span class="slide-chip-dot"></span>New Drop — Limited Run</div>
+      <h1 class="slide-title">
+        <span class="outline">FIVE</span>
+        PIECES.<br><span class="wh">LIMITED.</span>
+      </h1>
+      <div class="slide-footer">
+        <p class="slide-desc">The Fracture Series. 5 hand-crafted pieces for those who understand that rarity is a form of respect.</p>
+        <div class="slide-btns">
+          <span class="btn btn-white" data-page="shop">Get Yours →</span>
+          <span class="btn btn-outline-w" data-page="editorial">Read the Story</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <!-- HERO IMAGE 3 — swap URL to change -->
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1600&q=80&auto=format&fit=crop" alt="Blanx community">
+      </div>
+      <div class="slide-chip"><span class="slide-chip-dot"></span>Blanx Community — Nairobi</div>
+      <h1 class="slide-title">
+        <span class="outline">BUILD</span>
+        WITH<br><span class="wh">US.</span>
+      </h1>
+      <div class="slide-footer">
+        <p class="slide-desc">A movement for Nairobi's creatives. Designers, photographers, stylists — the community is the brand behind the brand.</p>
+        <div class="slide-btns">
+          <span class="btn btn-white" data-page="community">Join Community →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-dots" id="hero-dots">
+      <div class="hero-dot active" data-slide="0"></div>
+      <div class="hero-dot" data-slide="1"></div>
+      <div class="hero-dot" data-slide="2"></div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="ticker-item">Blanx</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Creative Fashion</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Nairobi Kenya</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">SS 2025</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Made Locally</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Worn Globally</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Begin Blank</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Blanx</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Creative Fashion</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Nairobi Kenya</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">SS 2025</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Made Locally</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Worn Globally</span><span class="ticker-sep"> · </span>
+      <span class="ticker-item">Begin Blank</span><span class="ticker-sep"> · </span>
+    </div>
+  </div>
+
+  <!-- FEATURED -->
+  <div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem;">
+      <div><span class="eyebrow">Featured Pieces</span><h2 class="sec-title">CURRENT<br><span class="inv">SEASON</span></h2></div>
+      <span class="btn btn-black" data-page="shop" style="cursor:pointer;">Shop All →</span>
+    </div>
+    <div class="featured-grid">
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><!-- IMAGE: Void Series — swap URL below to change -->
+<div class="feat-bg"><img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&q=80&auto=format&fit=crop" alt="Void Series" loading="lazy"></div>
+<div class="feat-glyph">B</div><div class="feat-overlay"></div><span class="feat-badge">Bestseller</span><div class="feat-info"><div><span class="feat-name">VOID SERIES</span><span class="feat-sub">12 Pieces — Unisex</span></div><span class="feat-price">From KES 8,500</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><!-- IMAGE: Monolith — swap URL below to change -->
+<div class="feat-bg"><img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&q=80&auto=format&fit=crop" alt="Monolith" loading="lazy"></div>
+<div class="feat-glyph">M</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">MONOLITH</span><span class="feat-sub">8 Pieces</span></div><span class="feat-price">From KES 6,200</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><!-- IMAGE: Static — swap URL below to change -->
+<div class="feat-bg"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600&q=80&auto=format&fit=crop" alt="Static" loading="lazy"></div>
+<div class="feat-glyph">S</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">STATIC</span><span class="feat-sub">6 Pieces</span></div><span class="feat-price">From KES 5,400</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><!-- IMAGE: Echo — swap URL below to change -->
+<div class="feat-bg"><img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80&auto=format&fit=crop" alt="Echo" loading="lazy"></div>
+<div class="feat-glyph">E</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">ECHO</span><span class="feat-sub">10 Pieces</span></div><span class="feat-price">From KES 7,100</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><!-- IMAGE: Fracture — swap URL below to change -->
+<div class="feat-bg"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80&auto=format&fit=crop" alt="Fracture" loading="lazy"></div>
+<div class="feat-glyph">F</div><div class="feat-overlay"></div><span class="feat-badge inv">Limited</span><div class="feat-info"><div><span class="feat-name">FRACTURE</span><span class="feat-sub">5 Pieces Only</span></div><span class="feat-price">From KES 12,000</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- AUTO-SCROLL STRIP -->
+  <div class="auto-strip">
+    <span class="auto-strip-label">Scroll to explore ↔</span>
+    <div class="auto-track">
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=500&q=80&auto=format&fit=crop" alt="Void Tee" loading="lazy"></div><div class="auto-card-glyph">V</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">VOID TEE</span><span class="auto-card-sub">Oversized · Unisex</span><span class="auto-card-price">KES 4,500</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&q=80&auto=format&fit=crop" alt="Monolith" loading="lazy"></div><div class="auto-card-glyph">M</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">MONOLITH</span><span class="auto-card-sub">Wide Trouser</span><span class="auto-card-price">KES 6,200</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1544441893-675973e31985?w=500&q=80&auto=format&fit=crop" alt="Echo Jacket" loading="lazy"></div><div class="auto-card-glyph">E</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">ECHO JACKET</span><span class="auto-card-sub">Utility · Unisex</span><span class="auto-card-price">KES 9,800</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&q=80&auto=format&fit=crop" alt="Fracture" loading="lazy"></div><div class="auto-card-glyph">F</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">FRACTURE</span><span class="auto-card-sub">Deconstructed · 5 Only</span><span class="auto-card-price">KES 12,000</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&q=80&auto=format&fit=crop" alt="Static" loading="lazy"></div><div class="auto-card-glyph">S</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">STATIC DRESS</span><span class="auto-card-sub">Layered · XS–L</span><span class="auto-card-price">KES 7,500</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=500&q=80&auto=format&fit=crop" alt="Hoodie" loading="lazy"></div><div class="auto-card-glyph">B</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">VOID HOODIE</span><span class="auto-card-sub">Raw Edge · Unisex</span><span class="auto-card-price">KES 8,500</span></div></div>
+      <!-- duplicate -->
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=500&q=80&auto=format&fit=crop" alt="Void Tee" loading="lazy"></div><div class="auto-card-glyph">V</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">VOID TEE</span><span class="auto-card-sub">Oversized · Unisex</span><span class="auto-card-price">KES 4,500</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&q=80&auto=format&fit=crop" alt="Monolith" loading="lazy"></div><div class="auto-card-glyph">M</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">MONOLITH</span><span class="auto-card-sub">Wide Trouser</span><span class="auto-card-price">KES 6,200</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1544441893-675973e31985?w=500&q=80&auto=format&fit=crop" alt="Echo Jacket" loading="lazy"></div><div class="auto-card-glyph">E</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">ECHO JACKET</span><span class="auto-card-sub">Utility · Unisex</span><span class="auto-card-price">KES 9,800</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&q=80&auto=format&fit=crop" alt="Fracture" loading="lazy"></div><div class="auto-card-glyph">F</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">FRACTURE</span><span class="auto-card-sub">Deconstructed · 5 Only</span><span class="auto-card-price">KES 12,000</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&q=80&auto=format&fit=crop" alt="Static" loading="lazy"></div><div class="auto-card-glyph">S</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">STATIC DRESS</span><span class="auto-card-sub">Layered · XS–L</span><span class="auto-card-price">KES 7,500</span></div></div>
+      <div class="auto-card" data-page="shop"><div class="auto-card-bg"><img src="https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=500&q=80&auto=format&fit=crop" alt="Hoodie" loading="lazy"></div><div class="auto-card-glyph">B</div><div class="auto-card-overlay"></div><div class="auto-card-info"><span class="auto-card-name">VOID HOODIE</span><span class="auto-card-sub">Raw Edge · Unisex</span><span class="auto-card-price">KES 8,500</span></div></div>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <div class="manifesto">
+    <div class="manifesto-bg" aria-hidden="true">BLANX</div>
+    <div class="manifesto-inner">
+      <div>
+        <div class="manifesto-big">
+          <span class="out">WE</span>
+          <span class="s">DESIGN</span>
+          <span class="out">FOR</span>
+          <span class="s">THE VOID.</span>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow on-dark">Our Manifesto</span>
+        <div class="manifesto-body" style="margin-top:.8rem;">
+          <p>Blanx was born in Nairobi from the idea that clothing is the most intimate form of architecture — structures we inhabit daily, that shape how the world sees us.</p>
+          <p>We design for the creative industry. For those who understand that restraint is the highest form of expression. Every garment is a canvas. Every silhouette, a statement.</p>
+          <p>The name itself is a philosophy: begin blank — let the wearing tell the story.</p>
+          <span class="btn btn-white" data-page="about" style="cursor:pointer;margin-top:1.8rem;">Our Story →</span>
+        </div>
+        <div class="manifesto-stats">
+          <div><span class="ms-n">40+</span><span class="ms-l">Pieces / Season</span></div>
+          <div><span class="ms-n">100%</span><span class="ms-l">Local Craft</span></div>
+          <div><span class="ms-n">01</span><span class="ms-l">Clear Vision</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMUNITY PREVIEW -->
+  <div class="section">
+    <span class="eyebrow">The Movement</span>
+    <h2 class="sec-title" style="margin-bottom:3rem;">BLANX<br><span class="inv">COMMUNITY</span></h2>
+    <div class="comm-grid">
+      <div class="comm-card" data-page="community"><span class="comm-icon">🎨</span><div class="comm-title">Creative Hub</div><p class="comm-desc">A space for Nairobi's creatives — designers, photographers, stylists, and artists — to connect, collaborate, and build together.</p><span class="comm-link">Join the Hub →</span></div>
+      <div class="comm-card" data-page="community"><span class="comm-icon">📸</span><div class="comm-title">Blanx Shoots</div><p class="comm-desc">We run open editorial shoots in Nairobi. Submit your portfolio. Wear the garments. Own the frame.</p><span class="comm-link">Apply Now →</span></div>
+      <div class="comm-card" data-page="community"><span class="comm-icon">⚡</span><div class="comm-title">Collabs & Drops</div><p class="comm-desc">Artist collabs, limited drops, and co-created capsule collections. The brand grows with its people.</p><span class="comm-link">Explore Collabs →</span></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div>
+        <span class="footer-logo">Blanx</span>
+        <p class="footer-desc">Creative fashion industry, Nairobi.<br>Garments as architecture. Restraint as language.</p>
+        <div class="footer-socials">
+          <a class="footer-soc">ig</a><a class="footer-soc">tk</a><a class="footer-soc">pt</a><a class="footer-soc">yt</a>
+        </div>
+      </div>
+      <div class="footer-col"><div class="footer-col-title">Shop</div><ul><li><a data-page="shop">All Pieces</a></li><li><a data-page="collections">Collections</a></li><li><a data-page="shop">New Arrivals</a></li><li><a data-page="shop">Limited Drops</a></li></ul></div>
+      <div class="footer-col"><div class="footer-col-title">Explore</div><ul><li><a data-page="community">Community</a></li><li><a data-page="projects">Projects</a></li><li><a data-page="editorial">Editorial</a></li><li><a data-page="about">Our Story</a></li></ul></div>
+      <div class="footer-col"><div class="footer-col-title">Contact</div><ul><li><a data-page="contact">Get in Touch</a></li><li><a>hello@blanx.co</a></li><li><a>Nairobi, Kenya</a></li><li><a data-page="community">Join Community</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Blanx Creative — Nairobi, Kenya</span>
+      <div class="footer-links"><a>Privacy</a><a>Terms</a><a>Stockists</a><a>Press</a></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SHOP
+═══════════════════════════════════════════ -->
+<div class="page" id="page-shop">
+  <div class="shop-hero">
+    <span class="eyebrow on-dark">Browse & Buy</span>
+    <h1 class="shop-hero-title">THE<br>SHOP</h1>
+    <div class="shop-hero-bg" aria-hidden="true">SHOP</div>
+  </div>
+  <div class="shop-filters">
+    <button class="filter-btn active">All</button>
+    <button class="filter-btn">Tops</button>
+    <button class="filter-btn">Bottoms</button>
+    <button class="filter-btn">Outerwear</button>
+    <button class="filter-btn">Dresses</button>
+    <button class="filter-btn">Limited</button>
+    <button class="filter-btn">Unisex</button>
+  </div>
+  <div class="shop-grid">
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Void Tee I — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=80&auto=format&fit=crop" alt="Void Tee I" loading="lazy"></div><div class="shop-glyph">B</div><span class="shop-badge">New</span></div><div class="shop-name">Void Tee I</div><div class="shop-detail">Oversized · Unisex · S–XXL</div><div class="shop-price">KES 4,500</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Monolith Trouser — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80&auto=format&fit=crop" alt="Monolith Trouser" loading="lazy"></div><div class="shop-glyph">M</div></div><div class="shop-name">Monolith Trouser</div><div class="shop-detail">Wide Leg · S–XL</div><div class="shop-price">KES 6,200</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Echo Jacket — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80&auto=format&fit=crop" alt="Echo Jacket" loading="lazy"></div><div class="shop-glyph">E</div><span class="shop-badge sold">Sold Out</span></div><div class="shop-name">Echo Jacket</div><div class="shop-detail">Utility · Unisex · S–L</div><div class="shop-price">KES 9,800</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Static Dress — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600&q=80&auto=format&fit=crop" alt="Static Dress" loading="lazy"></div><div class="shop-glyph">S</div></div><div class="shop-name">Static Dress</div><div class="shop-detail">Layered · XS–L</div><div class="shop-price">KES 7,500</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Fracture Shirt — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80&auto=format&fit=crop" alt="Fracture Shirt" loading="lazy"></div><div class="shop-glyph">F</div><span class="shop-badge ltd">Limited 5</span></div><div class="shop-name">Fracture Shirt</div><div class="shop-detail">Deconstructed · S–XL</div><div class="shop-price">KES 12,000</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Void Hoodie — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=600&q=80&auto=format&fit=crop" alt="Void Hoodie" loading="lazy"></div><div class="shop-glyph">V</div></div><div class="shop-name">Void Hoodie</div><div class="shop-detail">Raw Edge · Unisex · S–XXL</div><div class="shop-price">KES 8,500</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Echo Shorts — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&q=80&auto=format&fit=crop" alt="Echo Shorts" loading="lazy"></div><div class="shop-glyph">N</div></div><div class="shop-name">Echo Shorts</div><div class="shop-detail">Cargo · Unisex · S–XL</div><div class="shop-price">KES 5,200</div></div>
+    <div class="shop-card"><div class="shop-visual"><!-- IMAGE: Monolith Coat — swap URL below -->
+<div class="shop-bg"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=600&q=80&auto=format&fit=crop" alt="Monolith Coat" loading="lazy"></div><div class="shop-glyph">A</div><span class="shop-badge">New</span></div><div class="shop-name">Monolith Coat</div><div class="shop-detail">Structured · S–XL</div><div class="shop-price">KES 14,500</div></div>
+  </div>
+  <footer class="site-footer"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="collections">Collections</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     COLLECTIONS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-collections">
+  <div class="section" style="padding-top:8rem;">
+    <span class="eyebrow">SS 2025</span>
+    <h1 class="sec-title" style="margin-bottom:3rem;">THE<br><span class="inv">COLLECTIONS</span></h1>
+    <div class="featured-grid">
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><div class="feat-bg"><img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&q=80&auto=format&fit=crop" alt="Void Series" loading="lazy"></div><div class="feat-glyph">B</div><div class="feat-overlay"></div><span class="feat-badge">Collection 01</span><div class="feat-info"><div><span class="feat-name">VOID SERIES</span><span class="feat-sub">12 Pieces — The origin story.</span></div><span class="feat-price">From KES 4,500</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><div class="feat-bg"><img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&q=80&auto=format&fit=crop" alt="Monolith" loading="lazy"></div><div class="feat-glyph">M</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">MONOLITH</span><span class="feat-sub">8 Pieces — Structure. Weight. Presence.</span></div><span class="feat-price">From KES 6,200</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><div class="feat-bg"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=600&q=80&auto=format&fit=crop" alt="Static" loading="lazy"></div><div class="feat-glyph">S</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">STATIC</span><span class="feat-sub">6 Pieces — In-between moments.</span></div><span class="feat-price">From KES 5,400</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><div class="feat-bg"><img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80&auto=format&fit=crop" alt="Echo" loading="lazy"></div><div class="feat-glyph">E</div><div class="feat-overlay"></div><div class="feat-info"><div><span class="feat-name">ECHO</span><span class="feat-sub">10 Pieces — Movement. Utility. Ease.</span></div><span class="feat-price">From KES 5,200</span></div></div></div>
+      <div class="feat-card" data-page="shop"><div class="feat-visual"><div class="feat-bg"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80&auto=format&fit=crop" alt="Fracture" loading="lazy"></div><div class="feat-glyph">F</div><div class="feat-overlay"></div><span class="feat-badge inv">Limited</span><div class="feat-info"><div><span class="feat-name">FRACTURE</span><span class="feat-sub">5 Pieces — Rarity as respect.</span></div><span class="feat-price">From KES 12,000</span></div></div></div>
+    </div>
+  </div>
+  <footer class="site-footer"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="shop">Shop</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PROJECTS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-projects">
+  <div class="projects-hero">
+    <span class="eyebrow on-dark">Work & Collaborations</span>
+    <h1 class="projects-hero-title">BLANX<br><span style="color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.25);">PROJECTS</span></h1>
+    <p style="font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.35);margin-top:1.5rem;max-width:460px;line-height:2;">From editorial shoots to cultural installations, brand collabs to community activations.</p>
+  </div>
+  <div>
+    <div class="project-row"><span class="project-num">01</span><div><div class="project-name">Void Editorial — Kibera</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Photography · Editorial</div></div><span class="proj-tag">Campaign</span><span class="project-year">2025</span></div>
+    <div class="project-row"><span class="project-num">02</span><div><div class="project-name">Nairobi Fashion Week Showcase</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Runway · Event</div></div><span class="proj-tag dark">Show</span><span class="project-year">2025</span></div>
+    <div class="project-row"><span class="project-num">03</span><div><div class="project-name">Blanx × Sanaa Collab Drop</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Collaboration · Limited</div></div><span class="proj-tag">Collab</span><span class="project-year">2024</span></div>
+    <div class="project-row"><span class="project-num">04</span><div><div class="project-name">Walls of Nairobi — Mural Project</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Art · Installation</div></div><span class="proj-tag dark">Art</span><span class="project-year">2024</span></div>
+    <div class="project-row"><span class="project-num">05</span><div><div class="project-name">Blank Canvas Pop-Up — Westlands</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Retail · Experience</div></div><span class="proj-tag">Pop-Up</span><span class="project-year">2024</span></div>
+    <div class="project-row"><span class="project-num">06</span><div><div class="project-name">Fracture Film — Short Documentary</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Film · Brand Story</div></div><span class="proj-tag dark">Film</span><span class="project-year">2024</span></div>
+    <div class="project-row"><span class="project-num">07</span><div><div class="project-name">Blanx × Safaricom Creative Grant</div><div style="font-family:var(--mono);font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey4);margin-top:.25rem;">Partnership · Grant</div></div><span class="proj-tag">Partner</span><span class="project-year">2024</span></div>
+  </div>
+  <footer class="site-footer" style="margin-top:2px;"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="community">Community</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     COMMUNITY
+═══════════════════════════════════════════ -->
+<div class="page" id="page-community">
+  <div class="comm-hero">
+    <span class="eyebrow">The Movement</span>
+    <h1 class="comm-hero-title">BLANX<br><span style="color:transparent;-webkit-text-stroke:1.5px var(--black);">COMMUNITY</span></h1>
+    <p style="font-family:var(--mono);font-size:.66rem;color:var(--grey4);margin-top:1.5rem;max-width:500px;line-height:2;">The brand is nothing without its people. If you create in Nairobi — this is your home.</p>
+    <span class="btn btn-black" data-page="contact" style="cursor:pointer;margin-top:2rem;">Apply to Join →</span>
+  </div>
+  <div class="comm-features-grid">
+    <div class="comm-feature" data-page="contact"><span class="comm-feature-num" aria-hidden="true">01</span><span class="comm-feature-icon">🎨</span><div class="comm-feature-title">CREATIVE HUB</div><p class="comm-feature-desc">Monthly meetups, workshops, critique sessions, and equipment access. A physical and digital space for Nairobi's best creatives.</p><span class="comm-feature-cta">Join the Hub →</span></div>
+    <div class="comm-feature" data-page="contact"><span class="comm-feature-num" aria-hidden="true">02</span><span class="comm-feature-icon">📸</span><div class="comm-feature-title">OPEN SHOOTS</div><p class="comm-feature-desc">Quarterly open editorial shoots. Submit your portfolio. No experience ceiling. Best work gets featured on blanx.co and our socials.</p><span class="comm-feature-cta">Submit Portfolio →</span></div>
+    <div class="comm-feature" data-page="contact"><span class="comm-feature-num" aria-hidden="true">03</span><span class="comm-feature-icon">⚡</span><div class="comm-feature-title">COLLABS & DROPS</div><p class="comm-feature-desc">Have a concept? We want to hear it. Artist collabs, limited capsule collections, co-designed pieces. The brand grows with its people.</p><span class="comm-feature-cta">Pitch a Collab →</span></div>
+    <div class="comm-feature" data-page="contact"><span class="comm-feature-num" aria-hidden="true">04</span><span class="comm-feature-icon">🌍</span><div class="comm-feature-title">AMBASSADOR</div><p class="comm-feature-desc">Wear the brand. Live the philosophy. Ambassadors get early access, a member kit, and commission on every sale they drive.</p><span class="comm-feature-cta">Become Ambassador →</span></div>
+  </div>
+  <div class="comm-stats-bar">
+    <div class="comm-stat"><span class="comm-stat-n">500+</span><span class="comm-stat-l">Members</span></div>
+    <div class="comm-stat"><span class="comm-stat-n">28</span><span class="comm-stat-l">Active Creatives</span></div>
+    <div class="comm-stat"><span class="comm-stat-n">12</span><span class="comm-stat-l">Collabs Done</span></div>
+    <div class="comm-stat"><span class="comm-stat-n">NBI</span><span class="comm-stat-l">Home Base</span></div>
+  </div>
+  <footer class="site-footer"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="projects">Projects</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EDITORIAL
+═══════════════════════════════════════════ -->
+<div class="page" id="page-editorial">
+  <div class="editorial-hero">
+    <span class="eyebrow on-dark">Stories, Shoots & Ideas</span>
+    <h1 class="editorial-hero-title">BLANX<br><span style="color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.2);">EDITORIAL</span></h1>
+  </div>
+  <div class="editorial-grid" style="margin:2px;">
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1529139574466-a303027f1d1b?w=800&q=80&auto=format&fit=crop" alt="Void Editorial" loading="lazy"></div><div class="edit-glyph">V</div></div><div class="edit-body"><span class="edit-cat">Campaign</span><div class="edit-title">The Void Editorial: Silence Has a Shape</div><p class="edit-excerpt">Shot in Kibera, this editorial explores what happens when fashion strips away everything unnecessary.</p><div class="edit-meta">Feb 2025 · 6 min read</div></div></div>
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80&auto=format&fit=crop" alt="Fracture" loading="lazy"></div><div class="edit-glyph">F</div></div><div class="edit-body"><span class="edit-cat">Design Notes</span><div class="edit-title">Why Fracture Was the Hardest Collection to Make</div><p class="edit-excerpt">Five pieces. Three months. One question: what does something look like when it breaks beautifully?</p><div class="edit-meta">Jan 2025 · 4 min read</div></div></div>
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80&auto=format&fit=crop" alt="Nairobi" loading="lazy"></div><div class="edit-glyph">N</div></div><div class="edit-body"><span class="edit-cat">Culture</span><div class="edit-title">Nairobi Is Not a Trend — It's the Source</div><p class="edit-excerpt">On why the most interesting fashion in Africa isn't being discovered — it's being made right here.</p><div class="edit-meta">Dec 2024 · 5 min read</div></div></div>
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80&auto=format&fit=crop" alt="Static" loading="lazy"></div><div class="edit-glyph">S</div></div><div class="edit-body"><span class="edit-cat">Process</span><div class="edit-title">Static: On the Beauty of In-Between</div><p class="edit-excerpt">The Static collection was born from looking at Nairobi at 5am — the city not quite asleep, not quite awake.</p><div class="edit-meta">Nov 2024 · 3 min read</div></div></div>
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80&auto=format&fit=crop" alt="Community" loading="lazy"></div><div class="edit-glyph">C</div></div><div class="edit-body"><span class="edit-cat">Community</span><div class="edit-title">Meet the 10 Creatives Who Built Blanx With Us</div><p class="edit-excerpt">Behind every garment, a community. These 10 people shaped the Blanx identity before it had a name.</p><div class="edit-meta">Oct 2024 · 7 min read</div></div></div>
+    <div class="edit-card"><div class="edit-visual"><div class="edit-bg"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80&auto=format&fit=crop" alt="Manifesto" loading="lazy"></div><div class="edit-glyph">M</div></div><div class="edit-body"><span class="edit-cat">Philosophy</span><div class="edit-title">Begin Blank: The Manifesto Behind the Name</div><p class="edit-excerpt">The name Blanx is not a marketing decision. It's a way of seeing the world — and making things in it.</p><div class="edit-meta">Sep 2024 · 5 min read</div></div></div>
+  </div>
+  <footer class="site-footer" style="margin-top:2px;"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="community">Community</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ABOUT
+═══════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div class="about-hero-bg" aria-hidden="true">BLANX</div>
+    <h1 class="about-hero-title">THE<br>BLANX<br><span style="color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.2);">STORY</span></h1>
+  </div>
+  <div class="about-content">
+    <div>
+      <h2 class="sec-title" style="margin-bottom:2.5rem;">HOW WE<br><span class="inv">GOT HERE</span></h2>
+      <div class="timeline-item"><span class="t-year">2022</span><div><div class="t-title">The Idea</div><p class="t-body">Kevin starts sketching garments in a Westlands studio. The question isn't "what looks good" — it's "what does Nairobi actually feel like?"</p></div></div>
+      <div class="timeline-item"><span class="t-year">2023</span><div><div class="t-title">First Samples</div><p class="t-body">Working with local tailors in Gikomba, the first 6 pieces are made. They sell out through word of mouth in two weeks.</p></div></div>
+      <div class="timeline-item"><span class="t-year">2024</span><div><div class="t-title">Blanx Launches</div><p class="t-body">The brand officially launches with the Void Series. 12 pieces. Zero paid marketing. Community-driven from day one.</p></div></div>
+      <div class="timeline-item" style="border-bottom:none;margin-bottom:0;padding-bottom:0;"><span class="t-year">2025</span><div><div class="t-title">The Movement Grows</div><p class="t-body">500+ community members. 5 collections. A manifesto. And a website that might just be the best in Kenya.</p></div></div>
+    </div>
+    <div>
+      <span class="eyebrow">Our Philosophy</span>
+      <h2 class="sec-title" style="margin-bottom:1.5rem;">WHY<br><span class="inv">RESTRAINT</span></h2>
+      <p style="font-family:var(--mono);font-size:.66rem;line-height:2.1;color:var(--grey4);margin-bottom:1.2rem;">Blanx was born from the idea that clothing is the most intimate form of architecture. We inhabit our garments the way we inhabit our spaces — they shape how the world perceives us.</p>
+      <p style="font-family:var(--mono);font-size:.66rem;line-height:2.1;color:var(--grey4);margin-bottom:1.2rem;">We design for the creative industry. For the graphic designer who wears the same thing every day on purpose. For the photographer who understands that the most powerful frame is the one with the most negative space.</p>
+      <p style="font-family:var(--mono);font-size:.66rem;line-height:2.1;color:var(--grey4);margin-bottom:2.5rem;">The name itself is a philosophy: begin blank. Let the wearing tell the story.</p>
+      <span class="btn btn-black" data-page="contact" style="cursor:pointer;">Work With Us →</span>
+    </div>
+  </div>
+  <div class="values-section">
+    <span class="eyebrow on-dark">What We Stand For</span>
+    <h2 class="sec-title on-dark" style="margin-bottom:0;">OUR<br><span class="iwh">VALUES</span></h2>
+    <div class="values-grid">
+      <div class="value-card"><span class="v-num">01</span><div class="v-title">Restraint</div><p class="v-desc">We add nothing that doesn't belong. Every seam, every proportion, every weight of fabric is deliberate.</p></div>
+      <div class="value-card"><span class="v-num">02</span><div class="v-title">Local First</div><p class="v-desc">Made in Nairobi. Period. We work with local artisans and source locally wherever possible.</p></div>
+      <div class="value-card"><span class="v-num">03</span><div class="v-title">Community</div><p class="v-desc">The brand grows with its people — not above them. The community is the company.</p></div>
+      <div class="value-card"><span class="v-num">04</span><div class="v-title">Slow Fashion</div><p class="v-desc">Small drops. No mass production. Owning Blanx means owning a considered moment in time.</p></div>
+      <div class="value-card"><span class="v-num">05</span><div class="v-title">Authenticity</div><p class="v-desc">We do not chase trends. We chase what is true to the Nairobi we know and love.</p></div>
+      <div class="value-card"><span class="v-num">06</span><div class="v-title">Craft</div><p class="v-desc">Slowness is precision. Every stitch is deliberate. Every hand that makes our garments is valued.</p></div>
+    </div>
+  </div>
+  <footer class="site-footer"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="shop">Shop</a><a data-page="contact">Contact</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CONTACT
+═══════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-hero">
+    <span class="eyebrow">Get in Touch</span>
+    <h1 class="contact-hero-title">LET'S<br>BUILD<br><span style="color:transparent;-webkit-text-stroke:1.5px var(--black);">SOMETHING.</span></h1>
+  </div>
+  <div class="contact-layout">
+    <div>
+      <div class="contact-detail"><div class="contact-label">Email</div><div class="contact-val">hello@blanx.co</div></div>
+      <div class="contact-detail"><div class="contact-label">Location</div><div class="contact-val">Nairobi, Kenya</div></div>
+      <div class="contact-detail"><div class="contact-label">Press & Collaborations</div><div class="contact-val">press@blanx.co</div></div>
+      <div class="contact-detail"><div class="contact-label">Community Applications</div><div class="contact-val">community@blanx.co</div></div>
+      <div class="footer-socials" style="margin-top:2rem;">
+        <a class="footer-soc" style="border-color:var(--off);color:var(--grey3);">ig</a>
+        <a class="footer-soc" style="border-color:var(--off);color:var(--grey3);">tk</a>
+        <a class="footer-soc" style="border-color:var(--off);color:var(--grey3);">pt</a>
+        <a class="footer-soc" style="border-color:var(--off);color:var(--grey3);">yt</a>
+      </div>
+    </div>
+    <form onsubmit="handleForm(event)">
+      <div class="form-field"><label>Your Name</label><input type="text" placeholder="Kevin Mwangi" required></div>
+      <div class="form-field"><label>Email Address</label><input type="email" placeholder="you@email.com" required></div>
+      <div class="form-field"><label>I'm reaching out about</label><select><option>General Enquiry</option><option>Collaboration</option><option>Community Application</option><option>Press & Media</option><option>Order & Shipping</option><option>Custom Order</option></select></div>
+      <div class="form-field"><label>Message</label><textarea placeholder="Tell us what you're building..."></textarea></div>
+      <button type="submit" class="btn btn-black" style="width:100%;justify-content:center;padding:1rem;border:none;cursor:pointer;">Send Message →</button>
+    </form>
+  </div>
+  <footer class="site-footer"><div class="footer-bottom"><span class="footer-copy">© 2025 Blanx Creative — Nairobi, Kenya</span><div class="footer-links"><a data-page="home">← Home</a><a data-page="community">Community</a><a data-page="shop">Shop</a></div></div></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     cursor.js + main.js (inline)
+═══════════════════════════════════════════ -->
+<script>
+// ---- CURSOR ----
+(function(){
+  const dot  = document.getElementById('cur-dot');
+  const ring = document.getElementById('cur-ring');
+  const lbl  = document.getElementById('cur-lbl');
+  if(!dot || 'ontouchstart' in window) return;
+  document.body.classList.add('cur-on');
+  document.body.style.cursor = 'none';
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  });
+  (function tick(){
+    rx += (mx-rx)*.11; ry += (my-ry)*.11;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    if(lbl) lbl.style.transform = `translate(${rx+20}px,${ry-20}px)`;
+    requestAnimationFrame(tick);
+  })();
+  function set(s, label=''){
+    dot.dataset.s = ring.dataset.s = s;
+    if(lbl){ lbl.dataset.s = s; lbl.textContent = label; lbl.style.opacity = label ? '1' : '0'; }
+  }
+  document.querySelectorAll('a,button,.btn').forEach(el => {
+    el.addEventListener('mouseenter', () => set('link'));
+    el.addEventListener('mouseleave', () => set(''));
+  });
+  document.querySelectorAll('.feat-card,.shop-card,.edit-card,.comm-card,.comm-feature,.project-row,.auto-card,.value-card').forEach(el => {
+    el.addEventListener('mouseenter', () => set('card','View'));
+    el.addEventListener('mouseleave', () => set(''));
+  });
+  document.querySelectorAll('.manifesto,.projects-hero,.shop-hero,.editorial-hero,.about-hero,.site-footer,.comm-stats-bar,.values-section,.comm-hero+.comm-features-grid .comm-feature:nth-child(odd)').forEach(el => {
+    el.addEventListener('mouseenter', () => set('inv'));
+    el.addEventListener('mouseleave', () => set(''));
+  });
+  document.addEventListener('mouseleave', () => { dot.style.opacity='0'; ring.style.opacity='0'; });
+  document.addEventListener('mouseenter', () => { dot.style.opacity='1'; ring.style.opacity='1'; });
+})();
+
+// ---- ROUTER ----
+const pages = {};
+document.querySelectorAll('.page').forEach(p => { pages[p.id.replace('page-','')] = p; });
+let current = 'home';
+
+function goTo(name, push=true){
+  if(!pages[name] || name === current) return;
+  const curtain = document.getElementById('page-curtain');
+  curtain.classList.remove('out');
+  curtain.classList.add('in');
+  setTimeout(() => {
+    pages[current].classList.remove('active');
+    pages[name].classList.add('active');
+    current = name;
+    window.scrollTo(0,0);
+    updateNav(name);
+    curtain.classList.remove('in');
+    curtain.classList.add('out');
+    if(push) history.pushState({page:name},'','#'+name);
+  }, 450);
+}
+
+function updateNav(name){
+  document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === name);
+  });
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-page]');
+  if(el){ e.preventDefault(); goTo(el.dataset.page); }
+});
+
+window.addEventListener('popstate', e => {
+  if(e.state?.page) goTo(e.state.page, false);
+});
+
+const hash = location.hash.replace('#','');
+if(hash && pages[hash]) goTo(hash, false);
+
+// ---- HERO AUTO-SLIDE ----
+let idx = 0;
+const slides = document.querySelectorAll('.hero-slide');
+const dots   = document.querySelectorAll('.hero-dot');
+const ctr    = document.getElementById('slide-counter');
+
+function goSlide(n){
+  slides[idx].classList.remove('active');
+  dots[idx].classList.remove('active');
+  idx = (n + slides.length) % slides.length;
+  slides[idx].classList.add('active');
+  dots[idx].classList.add('active');
+  if(ctr) ctr.textContent = String(idx+1).padStart(2,'0');
+}
+setInterval(() => goSlide(idx+1), 5000);
+dots.forEach((d,i) => d.addEventListener('click', () => goSlide(i)));
+
+// ---- NAV scroll — only the right-side bar changes, logo unaffected ----
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ---- Hamburger ----
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+document.getElementById('nav-links').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.remove('open');
+});
+
+// ---- Shop filters ----
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ---- Form ----
+function handleForm(e){
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const orig = btn.textContent;
+  btn.textContent = "Sent! We'll be in touch ✓";
+  btn.style.background = '#222';
+  setTimeout(() => { btn.textContent = orig; btn.style.background = ''; e.target.reset(); }, 4000);
+}
+</script>
+</body>
+</html>
